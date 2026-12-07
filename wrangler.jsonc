@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sipandu-tksk",
+  "compatibility_date": "2026-12-07",
+  "pages_build_output_dir": "./",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sipandu-tksk-db",
+      "database_id": "3d68dd0c-492f-4946-a881-5b818c9a42dc"
+    }
+  ]
+}
