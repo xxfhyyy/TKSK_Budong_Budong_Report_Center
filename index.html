@@ -1,111 +1,105 @@
-<!DOCTYPE html>
-<html lang="id">
+<!DOCTYPE html><html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">  <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#1d4ed8">
+  <meta name="theme-color" content="#1d4ed8"><meta http-equiv="Content-Security-Policy"
+content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self';">
 
-  <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none';">
-
-  <title>TKSK Report Center</title>
-
-  <link rel="stylesheet" href="css/style.css">
+  <title>SIPANDU TKSK Kecamatan Budong-Budong</title>  <link rel="stylesheet" href="css/style.css">
   <script src="js/app.js" defer></script>
-</head>
+</head><body><div class="app">  <aside class="sidebar" id="sidebar"><div class="brand">
+  <div class="brand-icon">T</div>
+  <div>
+    <h2>SIPANDU TKSK</h2>
+    <span>Kecamatan Budong-Budong</span>
+  </div>
+</div>
 
-<body>
+<div class="nav-label">MENU UTAMA</div>
 
-<div class="app">
+<nav class="navigation">
 
-  <aside class="sidebar" id="sidebar">
+  <a href="#dashboard" class="nav-link">
+    <span>▦</span> Dashboard
+  </a>
 
-    <div class="brand">
-      <div class="brand-icon">T</div>
-      <div>
-        <h2>TKSK Center</h2>
-        <span>Report Management</span>
-      </div>
-    </div>
+  <div class="nav-label">PELAPORAN</div>
 
-    <div class="nav-label">MENU UTAMA</div>
+  <a href="#laporan-warga" class="nav-link">
+    <span>♙</span> Laporan Warga
+  </a>
 
-    <nav class="navigation">
+  <a href="#laporan-aktivitas" class="nav-link">
+    <span>▣</span> Aktivitas TKSK
+  </a>
 
-      <a href="#dashboard" class="nav-link">
-        <span>▦</span> Dashboard
-      </a>
+  <a href="#laporan-koordinasi" class="nav-link">
+    <span>⇄</span> Koordinasi
+  </a>
 
-      <div class="nav-label">PELAPORAN</div>
+  <a href="#laporan-pendampingan" class="nav-link">
+    <span>♡</span> Pendampingan
+  </a>
 
-      <a href="#laporan-warga" class="nav-link">
-        <span>♙</span> Laporan Warga
-      </a>
+  <a href="#laporan-masalah-sosial" class="nav-link">
+    <span>⚑</span> Permasalahan Sosial
+  </a>
 
-      <a href="#laporan-aktivitas" class="nav-link">
-        <span>▣</span> Aktivitas TKSK
-      </a>
+  <a href="#laporan-bulanan" class="nav-link">
+    <span>▤</span> Laporan Bulanan
+  </a>
 
-      <a href="#laporan-koordinasi" class="nav-link">
-        <span>⇄</span> Laporan Koordinasi
-      </a>
+  <div class="nav-label">MANAJEMEN DATA</div>
 
-      <a href="#laporan-pendampingan" class="nav-link">
-        <span>♡</span> Laporan Pendampingan
-      </a>
+  <a href="#semua-laporan" class="nav-link">
+    <span>▤</span> Semua Laporan
+  </a>
 
-      <a href="#laporan-masalah-sosial" class="nav-link">
-        <span>⚑</span> Permasalahan Sosial
-      </a>
+  <a href="#cadangan-data" class="nav-link">
+    <span>⇩</span> Cadangan Data
+  </a>
 
-      <a href="#laporan-bulanan" class="nav-link">
-        <span>▤</span> Laporan Bulanan
-      </a>
+  <a href="#pengaturan" class="nav-link">
+    <span>⚙</span> Pengaturan
+  </a>
 
-      <div class="nav-label">MANAJEMEN DATA</div>
+</nav>
 
-      <a href="#semua-laporan" class="nav-link">
-        <span>▤</span> Semua Laporan
-      </a>
+<div class="sidebar-footer">
+  <div class="status-dot"></div>
+  Database Cloudflare D1
+</div>
 
-      <a href="#cadangan-data" class="nav-link">
-        <span>⇩</span> Cadangan Data
-      </a>
+  </aside>  <main class="main"><header class="topbar">
 
-    </nav>
+  <button
+    id="menu-toggle"
+    class="menu-toggle"
+    aria-label="Buka menu">
+    ☰
+  </button>
 
-    <div class="sidebar-footer">
-      <div class="status-dot"></div>
-      Penyimpanan Lokal Aktif
-    </div>
+  <div>
+    <h3>SIPANDU TKSK</h3>
+    <span id="tanggal-hari-ini"></span>
+  </div>
 
-  </aside>
+</header>
 
-  <main class="main">
+<div class="content" id="konten">
 
-    <header class="topbar">
-      <button id="menu-toggle" class="menu-toggle" aria-label="Buka menu">
-        ☰
-      </button>
-
-      <div>
-        <h3>TKSK Report Center</h3>
-        <span id="tanggal-hari-ini"></span>
-      </div>
-    </header>
-
-    <div class="content" id="konten"></div>
-
-    <footer class="footer">
-      TKSK Report Center · Sistem Pengelolaan Laporan
-    </footer>
-
-  </main>
+  <div class="loading">
+    Memuat aplikasi SIPANDU...
+  </div>
 
 </div>
 
-</body>
+<footer class="footer">
+  SIPANDU TKSK Kecamatan Budong-Budong
+  <br>
+  Sistem Informasi Pelaporan dan Pendampingan TKSK
+</footer>
+
+  </main></div></body>
 </html>
