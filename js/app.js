@@ -7,7 +7,6 @@ citizen_reports: {
 title: "Laporan Warga",
 fields: {
 report_date: "Tanggal Laporan",
-reporter_name: "Nama Pelapor",
 village_id: "Desa",
 category: "Kategori",
 description: "Deskripsi Permasalahan",
@@ -19,7 +18,7 @@ notes: "Catatan"
 }
 },
 activities: {
-title: "Kegiatan TKSK",
+title: "Aktivitas TKSK",
 fields: {
 village_id: "Desa",
 activity_date: "Tanggal Kegiatan",
@@ -28,7 +27,7 @@ title: "Nama Kegiatan",
 description: "Deskripsi",
 location: "Lokasi",
 result: "Hasil Kegiatan",
-participants: "Peserta"
+participants: "Jumlah Peserta"
 }
 },
 coordination: {
@@ -60,7 +59,7 @@ next_action: "Tindak Lanjut"
 }
 },
 social_issues: {
-title: "Pemetaan Masalah Sosial",
+title: "Permasalahan Sosial",
 fields: {
 village_id: "Desa",
 finding_date: "Tanggal Temuan",
@@ -86,6 +85,20 @@ status: "Status"
 }
 };
 
+const ROUTES = {
+dashboard: "dashboard",
+"laporan-warga": "citizen_reports",
+"laporan-aktivitas": "activities",
+"laporan-koordinasi": "coordination",
+"laporan-pendampingan": "assistance",
+"laporan-masalah-sosial": "social_issues",
+"laporan-bulanan": "monthly",
+"semua-laporan": "all",
+"cadangan-data": "backup",
+pengaturan: "settings",
+login: "login"
+};
+
 const state = {
 authenticated: false,
 villages: [],
@@ -94,7 +107,7 @@ records: [],
 editingId: null
 };
 
-const $ = (selector) => document.querySelector(selector);
+const $ = selector => document.querySelector(selector);
 
 function escapeHTML(value) {
 return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -104,6 +117,10 @@ return String(value ?? "").replace(/[&<>"']/g, char => ({
 '"': """,
 "'": "'"
 })[char]);
+}
+
+function contentArea() {
+return $("#konten") || $("#content") || $("main");
 }
 
 async function api(path, options = {}) {
@@ -121,10 +138,13 @@ const result = await response.json().catch(() => ({}));
 if (response.status === 401) {
 state.authenticated = false;
 updateAccess();
-if (state.currentPage !== "dashboard") {
-showPage("dashboard");
+
+if (state.currentPage !== "dashboard" && state.currentPage !== "login") {
+  navigate("dashboard");
 }
+
 throw new Error("Sesi berakhir. Silakan login kembali.");
+
 }
 
 if (!response.ok || result.success === false) {
@@ -134,26 +154,22 @@ throw new Error(result.message || "Terjadi kesalahan.");
 return result;
 }
 
-function getContent() {
-return $("#konten") || $("#content") || $("main");
-}
-
 function updateAccess() {
-document.querySelectorAll("[data-admin-only]").forEach(element => {
-element.hidden = !state.authenticated;
+document.querySelectorAll(".navigation a[href^='#']").forEach(link => {
+const route = link.getAttribute("href").slice(1);
+const isPublic = route === "dashboard";
+
+link.hidden = !isPublic && !state.authenticated;
+
 });
 
 const loginButton = $("#login-button");
-if (loginButton) {
-loginButton.textContent = state.authenticated ? "Logout Admin" : "Login Admin";
-}
 
-document.querySelectorAll("[data-page]").forEach(element => {
-const page = element.dataset.page;
-if (MODULES[page] || page === "settings" || page === "backup") {
-element.hidden = !state.authenticated;
+if (loginButton) {
+loginButton.textContent = state.authenticated
+? "Logout Admin"
+: "Login Admin";
 }
-});
 }
 
 async function checkAuth() {
@@ -172,44 +188,47 @@ try {
 const result = await api("/villages");
 state.villages = result.data || [];
 } catch (error) {
-console.error(error);
+console.error("Gagal memuat desa:", error);
 }
 }
 
-function showPage(page) {
-if (!MODULES[page] && page !== "dashboard" && page !== "login") {
-if (!state.authenticated) {
-page = "dashboard";
-}
+function navigate(route) {
+if (!state.authenticated && !["dashboard", "login"].includes(route)) {
+route = "login";
 }
 
-state.currentPage = page;
+history.replaceState(null, "", "#" + route);
+showPage(route);
+}
 
-document.querySelectorAll("[data-page]").forEach(element => {
-element.classList.toggle("active", element.dataset.page === page);
+function showPage(route) {
+state.currentPage = route;
+
+document.querySelectorAll(".navigation a[href^='#']").forEach(link => {
+link.classList.toggle(
+"active",
+link.getAttribute("href") === "#" + route
+);
 });
 
-if (page === "dashboard") return renderDashboard();
-if (page === "login") return renderLogin();
-if (MODULES[page]) return renderModule(page);
-if (page === "settings") return renderSettings();
-if (page === "backup") return renderBackup();
+if (route === "dashboard") return renderDashboard();
+if (route === "login") return renderLogin();
+if (route === "monthly") return renderMonthly();
+if (route === "all") return renderAllReports();
+if (route === "backup") return renderBackup();
+if (route === "settings") return renderSettings();
+
+const moduleName = ROUTES[route];
+
+if (MODULES[moduleName]) {
+return renderModule(moduleName);
+}
 
 renderDashboard();
 }
 
-function navigate(page) {
-if (!state.authenticated && page !== "dashboard" && page !== "login") {
-showPage("login");
-return;
-}
-
-history.replaceState(null, "", "#" + page);
-showPage(page);
-}
-
 function renderDashboard() {
-const content = getContent();
+const content = contentArea();
 if (!content) return;
 
 content.innerHTML = `
@@ -226,18 +245,22 @@ content.innerHTML = `
       <h3>Total Laporan Warga</h3>
       <div class="stat" id="total-reports">-</div>
     </div>
+
     <div class="card">
       <h3>Total Kegiatan</h3>
       <div class="stat" id="total-activities">-</div>
     </div>
+
     <div class="card">
       <h3>Total Koordinasi</h3>
       <div class="stat" id="total-coordination">-</div>
     </div>
+
     <div class="card">
       <h3>Total Pendampingan</h3>
       <div class="stat" id="total-assistance">-</div>
     </div>
+
     <div class="card">
       <h3>Masalah Sosial Terdata</h3>
       <div class="stat" id="total-issues">-</div>
@@ -277,9 +300,10 @@ Object.entries(values).forEach(([id, value]) => {
 });
 
 const info = $("#access-info");
+
 if (info) {
   info.textContent = state.authenticated
-    ? "Anda masuk sebagai Admin."
+    ? "Anda masuk sebagai Administrator."
     : "Anda sedang melihat informasi publik.";
 }
 
@@ -296,7 +320,7 @@ function renderRecent(records) {
 const section = $("#recent-section");
 if (!section) return;
 
-section.innerHTML = "<div class="card"> <h3>Laporan Terbaru</h3> ${records.length ?"
+section.innerHTML = "<div class="card"> <h3>Laporan Terbaru</h3> ${ records.length ?"
 <div class="table-wrap">
 <table>
 <thead>
@@ -313,11 +337,11 @@ ${records.map(row => "<tr> <td>${escapeHTML(row.report_number)}</td> <td>${escap
 </tbody>
 </table>
 </div>
-": "<p>Belum ada laporan.</p>"} </div>";
+": "<p>Belum ada laporan.</p>" } </div>";
 }
 
 function renderLogin() {
-const content = getContent();
+const content = contentArea();
 if (!content) return;
 
 content.innerHTML = `
@@ -384,8 +408,10 @@ try {
 
 function villageOptions(selected = "") {
 return "<option value="">Pilih desa</option> ${state.villages.map(village =>"
-<option value="${escapeHTML(village.id)}"
-${String(village.id) === String(selected) ? "selected" : ""}>
+<option
+value="${escapeHTML(village.id)}"
+${String(village.id) === String(selected) ? "selected" : ""}
+>
 ${escapeHTML(village.name)}
 </option>
 ").join("")} ";
@@ -398,7 +424,15 @@ if (key === "village_id") {
 return "<div class="field"> <label>${escapeHTML(label)}</label> <select name="${key}" required> ${villageOptions(value)} </select> </div>";
 }
 
-if (["description", "needs", "follow_up", "notes", "discussion", "agreement", "next_action", "result", "response_action", "action", "next_step"].includes(key)) {
+if (key === "reporter_name") {
+return "";
+}
+
+if ([
+"description", "needs", "follow_up", "notes",
+"discussion", "agreement", "next_action",
+"result", "response_action", "action", "next_step"
+].includes(key)) {
 return "<div class="field"> <label>${escapeHTML(label)}</label> <textarea name="${key}" rows="3">${safeValue}</textarea> </div>";
 }
 
@@ -416,7 +450,7 @@ return "<div class="field"> <label>${escapeHTML(label)}</label> <input type="tex
 async function renderModule(moduleName) {
 if (!state.authenticated) return navigate("login");
 
-const content = getContent();
+const content = contentArea();
 if (!content) return;
 
 const module = MODULES[moduleName];
@@ -455,6 +489,7 @@ tableArea.textContent = error.message;
 function renderTable(moduleName) {
 const module = MODULES[moduleName];
 const area = $("#module-table-area");
+
 if (!area) return;
 
 if (!state.records.length) {
@@ -462,7 +497,7 @@ area.innerHTML = "<p>Belum ada data.</p>";
 return;
 }
 
-const fields = Object.keys(module.fields);
+const fields = Object.keys(module.fields).filter(field => field !== "reporter_name");
 
 area.innerHTML = "<div class="table-wrap"> <table> <thead> <tr> ${fields.map(field =>"<th>${escapeHTML(module.fields[field])}</th>").join("")} <th>Aksi</th> </tr> </thead> <tbody> ${state.records.map(record => "
 <tr>
@@ -470,7 +505,9 @@ ${fields.map(field => {
 let value = record[field] ?? "";
 
             if (field === "village_id") {
-              const village = state.villages.find(item => String(item.id) === String(value));
+              const village = state.villages.find(
+                item => String(item.id) === String(value)
+              );
               value = village ? village.name : value;
             }
 
@@ -517,6 +554,7 @@ if (!confirm("Yakin ingin menghapus data ini?")) return;
 function renderForm(moduleName, record = null) {
 const module = MODULES[moduleName];
 const area = $("#module-form-area");
+
 if (!area) return;
 
 state.editingId = record?.id || null;
@@ -584,18 +622,103 @@ try {
 });
 }
 
-function renderSettings() {
-const content = getContent();
+async function renderMonthly() {
+if (!state.authenticated) return navigate("login");
+
+const content = contentArea();
 if (!content) return;
 
-content.innerHTML = "<section class="page"> <div class="card"> <h2>Pengaturan</h2> <p>SIPANDU TKSK Kecamatan Budong-Budong.</p> <p>Gunakan sistem ini untuk pencatatan kegiatan dan pendampingan.</p> </div> </section>";
+content.innerHTML = "<section class="page"> <div class="page-header"> <h2>Laporan Bulanan</h2> </div> <div class="card" id="monthly-area">Memuat laporan...</div> </section>";
+
+try {
+const result = await api("/citizen_reports");
+const records = result.data || [];
+
+const groups = {};
+
+records.forEach(record => {
+  const month = String(record.report_date || "").slice(0, 7);
+  if (!month) return;
+  groups[month] = (groups[month] || 0) + 1;
+});
+
+const months = Object.keys(groups).sort().reverse();
+
+$("#monthly-area").innerHTML = months.length
+  ? `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Bulan</th><th>Jumlah Laporan</th></tr>
+        </thead>
+        <tbody>
+          ${months.map(month => `
+            <tr>
+              <td>${escapeHTML(month)}</td>
+              <td>${groups[month]}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `
+  : "<p>Belum ada laporan warga.</p>";
+
+} catch (error) {
+$("#monthly-area").textContent = error.message;
+}
+}
+
+async function renderAllReports() {
+if (!state.authenticated) return navigate("login");
+
+const content = contentArea();
+if (!content) return;
+
+content.innerHTML = "<section class="page"> <div class="page-header"> <h2>Semua Laporan</h2> </div> <div id="all-reports-area"></div> </section>";
+
+const area = $("#all-reports-area");
+area.innerHTML = "";
+
+for (const [moduleName, module] of Object.entries(MODULES)) {
+try {
+const result = await api("/" + moduleName);
+const records = result.data || [];
+
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <h3>${escapeHTML(module.title)}</h3>
+    <p>Total data: ${records.length}</p>
+  `;
+
+  area.appendChild(card);
+} catch (error) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.textContent = `${module.title}: ${error.message}`;
+  area.appendChild(card);
+}
+
+}
+}
+
+function renderSettings() {
+if (!state.authenticated) return navigate("login");
+
+const content = contentArea();
+if (!content) return;
+
+content.innerHTML = "<section class="page"> <div class="card"> <h2>Pengaturan</h2> <p>SIPANDU TKSK Kecamatan Budong-Budong.</p> <p>Gunakan sistem ini untuk pencatatan kegiatan dan pendampingan.</p> <p>Data terhubung dengan Cloudflare D1.</p> </div> </section>";
 }
 
 function renderBackup() {
-const content = getContent();
+if (!state.authenticated) return navigate("login");
+
+const content = contentArea();
 if (!content) return;
 
-content.innerHTML = "<section class="page"> <div class="card"> <h2>Backup Data</h2> <p>Unduh salinan data modul sebagai file JSON.</p> <button class="btn btn-primary" id="download-backup">Unduh Backup</button> </div> </section>";
+content.innerHTML = "<section class="page"> <div class="card"> <h2>Cadangan Data</h2> <p>Unduh salinan data modul sebagai file JSON.</p> <button class="btn btn-primary" id="download-backup">Unduh Backup</button> </div> </section>";
 
 $("#download-backup").addEventListener("click", downloadBackup);
 }
@@ -629,32 +752,36 @@ alert("Backup gagal: " + error.message);
 }
 
 function bindNavigation() {
-document.querySelectorAll("[data-page]").forEach(element => {
-element.addEventListener("click", event => {
+document.querySelectorAll(".navigation a[href^='#']").forEach(link => {
+link.addEventListener("click", event => {
 event.preventDefault();
-navigate(element.dataset.page);
+
+  const route = link.getAttribute("href").slice(1);
+  navigate(route);
 });
+
 });
 
 const loginButton = $("#login-button");
 
 if (loginButton) {
 loginButton.addEventListener("click", async () => {
-if (state.authenticated) {
-if (!confirm("Yakin ingin logout?")) return;
+if (!state.authenticated) {
+navigate("login");
+return;
+}
 
-    try {
-      await api("/auth/logout", { method: "POST" });
-    } catch (error) {
-      console.error(error);
-    }
+  if (!confirm("Yakin ingin logout?")) return;
 
-    state.authenticated = false;
-    updateAccess();
-    navigate("dashboard");
-  } else {
-    navigate("login");
+  try {
+    await api("/auth/logout", { method: "POST" });
+  } catch (error) {
+    console.error(error);
   }
+
+  state.authenticated = false;
+  updateAccess();
+  navigate("dashboard");
 });
 
 }
@@ -667,10 +794,21 @@ await loadVillages();
 
 const initialPage = location.hash.replace("#", "") || "dashboard";
 
-if (!state.authenticated && initialPage !== "dashboard" && initialPage !== "login") {
+if (!state.authenticated && !["dashboard", "login"].includes(initialPage)) {
 navigate("dashboard");
 } else {
 showPage(initialPage);
+}
+
+const dateElement = $("#tanggal-hari-ini");
+
+if (dateElement) {
+dateElement.textContent = new Intl.DateTimeFormat("id-ID", {
+weekday: "long",
+day: "numeric",
+month: "long",
+year: "numeric"
+}).format(new Date());
 }
 }
 
