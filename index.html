@@ -6,25 +6,42 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0a2540">
   <title>TKSK Report Center</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%230f5a94' d='M12 3l7.5 3v5.5c0 4.5-3.1 8.2-7.5 9.5c-4.4-1.3-7.5-5-7.5-9.5V6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>TKSK Report Center</h1>
-  </header>
-  <div class="layout">
-    <nav class="menu" aria-label="Menu laporan">
-      <a href="#laporan-warga">Laporan Warga</a>
-      <a href="#laporan-aktivitas">Laporan Aktivitas TKSK</a>
-      <a href="#laporan-koordinasi">Laporan Koordinasi</a>
-      <a href="#laporan-pendampingan">Laporan Pendampingan</a>
-      <a href="#laporan-masalah-sosial">Laporan Permasalahan Sosial</a>
-      <a href="#laporan-bulanan">Laporan Bulanan</a>
-    </nav>
-    <main id="konten">
-      <p>Pilih salah satu menu laporan.</p>
-    </main>
+  <div class="aplikasi">
+
+    <div class="sisi" id="sisi">
+      <div class="merek">
+        <span class="logo" data-ikon="logo"></span>
+        <div>
+          <div class="merek-nama">TKSK Report Center</div>
+          <div class="merek-sub">Pusat pelaporan TKSK</div>
+        </div>
+        <button type="button" class="tombol-ikon tombol-tutup" id="tombol-tutup" aria-label="Tutup menu">
+          <span data-ikon="tutup"></span>
+        </button>
+      </div>
+      <nav class="menu" id="menu" aria-label="Menu utama"></nav>
+    </div>
+
+    <div class="latar" id="latar"></div>
+
+    <div class="utama" id="utama">
+      <header class="bar">
+        <button type="button" class="tombol-ikon tombol-menu" id="tombol-menu" aria-label="Buka menu" aria-controls="sisi" aria-expanded="false">
+          <span data-ikon="menu"></span>
+        </button>
+        <span class="bar-nama">TKSK Report Center</span>
+      </header>
+      <main id="konten" tabindex="-1">
+        <noscript><p class="catatan">Aktifkan JavaScript di browser agar aplikasi ini dapat dipakai.</p></noscript>
+      </main>
+    </div>
+
   </div>
   <script src="js/app.js"></script>
 </body>
