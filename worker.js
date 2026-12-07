@@ -94,9 +94,7 @@ if (index === -1) continue;
 const key = item.slice(0, index).trim();
 const value = item.slice(index + 1).trim();
 
-if (key === name) {
-  return value;
-}
+if (key === name) return value;
 
 }
 
@@ -110,17 +108,11 @@ for (const byte of bytes) {
 binary += String.fromCharCode(byte);
 }
 
-return btoa(binary)
-.replace(/+/g, "-")
-.replace(///g, "_")
-.replace(/=+$/g, "");
+return btoa(binary).replace(/+/g, "-").replace(///g, "_").replace(/=+$/g, "");
 }
 
 function decodeBase64url(value) {
-const normalized = value
-.replace(/-/g, "+")
-.replace(/_/g, "/");
-
+const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
 const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
 
 return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
@@ -168,7 +160,6 @@ const token = getCookie(request, COOKIE_NAME);
 if (!token || !secret) return false;
 
 const parts = token.split(".");
-
 if (parts.length !== 2) return false;
 
 const [encoded, receivedSignature] = parts;
@@ -176,9 +167,7 @@ const [encoded, receivedSignature] = parts;
 try {
 const expectedSignature = await createSignature(encoded, secret);
 
-if (receivedSignature !== expectedSignature) {
-  return false;
-}
+if (receivedSignature !== expectedSignature) return false;
 
 const payload = JSON.parse(
   new TextDecoder().decode(decodeBase64url(encoded))
@@ -288,9 +277,7 @@ const url = new URL(request.url);
 const path = url.pathname;
 const method = request.method;
 
-if (!path.startsWith("/api/")) {
-return null;
-}
+if (!path.startsWith("/api/")) return null;
 
 if (!env.DB) {
 return json({
@@ -357,7 +344,7 @@ return json({
 
 }
 
-// CHECK LOGIN
+// CEK STATUS LOGIN
 if (path === "/api/auth/me" && method === "GET") {
 return json({
 success: true,
@@ -365,7 +352,7 @@ authenticated
 });
 }
 
-// LOGOUT ADMIN
+// LOGOUT
 if (path === "/api/auth/logout" && method === "POST") {
 if (!validOrigin(request)) {
 return json({
@@ -384,7 +371,7 @@ return json({
 
 }
 
-// DATA DESA - PUBLIK
+// DATA DESA PUBLIK
 if (path === "/api/villages" && method === "GET") {
 try {
 const result = await env.DB.prepare(
@@ -404,7 +391,7 @@ const result = await env.DB.prepare(
 
 }
 
-// DASHBOARD - PUBLIK
+// DASHBOARD PUBLIK
 if (path === "/api/dashboard" && method === "GET") {
 try {
 const [
@@ -443,7 +430,6 @@ env.DB.prepare(
     total_social_issues: issues?.total || 0
   };
 
-  // Pengunjung publik hanya menerima angka ringkasan.
   if (!authenticated) {
     return json({
       success: true,
@@ -451,7 +437,6 @@ env.DB.prepare(
     });
   }
 
-  // Admin dapat melihat laporan terbaru.
   const recent = await env.DB.prepare(`
     SELECT
       citizen_reports.id,
@@ -482,7 +467,7 @@ env.DB.prepare(
 
 }
 
-// SEMUA MODUL LAIN WAJIB LOGIN ADMIN
+// MODUL SELAIN PUBLIK WAJIB LOGIN
 if (!authenticated) {
 return json({
 success: false,
@@ -495,7 +480,10 @@ const parts = path.split("/").filter(Boolean);
 const moduleName = parts[1];
 const recordId = parts[2];
 
-if (!moduleName || !Object.prototype.hasOwnProperty.call(MODULES, moduleName)) {
+if (
+!moduleName ||
+!Object.prototype.hasOwnProperty.call(MODULES, moduleName)
+) {
 return json({
 success: false,
 message: "Modul tidak ditemukan."
@@ -504,7 +492,7 @@ message: "Modul tidak ditemukan."
 
 const allowedFields = MODULES[moduleName];
 
-// AMBIL DATA MODUL
+// AMBIL DATA
 if (method === "GET" && !recordId) {
 try {
 const result = await env.DB.prepare(
@@ -549,14 +537,18 @@ const values = fields.map(field => cleanValue(body[field]));
 if (moduleName === "citizen_reports") {
   fields.push("report_number");
 
-  const reportDate = body.report_date || new Date().toISOString().slice(0, 10);
+  const reportDate = body.report_date ||
+    new Date().toISOString().slice(0, 10);
+
   const datePart = String(reportDate).replace(/-/g, "");
 
   const countResult = await env.DB.prepare(
     "SELECT COUNT(*) AS total FROM citizen_reports WHERE report_date = ?"
   ).bind(reportDate).first();
 
-  const number = String((countResult?.total || 0) + 1).padStart(3, "0");
+  const number = String(
+    (countResult?.total || 0) + 1
+  ).padStart(3, "0");
 
   values.push(`TKSK-${datePart}-${number}`);
 }
@@ -621,7 +613,9 @@ if (fields.length === 0) {
   }, 400);
 }
 
-const assignments = fields.map(field => `${field} = ?`).join(", ");
+const assignments = fields.map(
+  field => `${field} = ?`
+).join(", ");
 
 const sql = `
   UPDATE ${moduleName}
