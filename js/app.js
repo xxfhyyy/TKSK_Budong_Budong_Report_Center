@@ -1,311 +1,796 @@
-'use strict';
+(() => {
+  "use strict";
 
-/* ==========================================================
-   TKSK Report Center - tahap 1: tampilan dan menu
-   Belum ada penyimpanan data dan tidak ada permintaan jaringan.
-   Judul dan ringkasan menu bisa diubah pada daftar LAPORAN.
-   ========================================================== */
+  const STORAGE_KEY = "tksk_report_center_v1";
 
-const BERANDA = { id: 'beranda', judul: 'Beranda', ikon: 'beranda' };
+  const konten = document.getElementById("konten");
+  const sidebar = document.getElementById("sidebar");
 
-const LAPORAN = [
-  {
-    id: 'laporan-warga',
-    judul: 'Laporan Warga',
-    ringkas: 'Catat laporan dan pengaduan yang disampaikan warga.',
-    ikon: 'warga'
-  },
-  {
-    id: 'laporan-aktivitas',
-    judul: 'Laporan Aktivitas TKSK',
-    ringkas: 'Catat kegiatan dan tugas lapangan TKSK.',
-    ikon: 'aktivitas'
-  },
-  {
-    id: 'laporan-koordinasi',
-    judul: 'Laporan Koordinasi',
-    ringkas: 'Catat koordinasi dengan instansi dan pihak terkait.',
-    ikon: 'koordinasi'
-  },
-  {
-    id: 'laporan-pendampingan',
-    judul: 'Laporan Pendampingan',
-    ringkas: 'Catat pendampingan yang diberikan kepada warga.',
-    ikon: 'pendampingan'
-  },
-  {
-    id: 'laporan-masalah-sosial',
-    judul: 'Laporan Permasalahan Sosial',
-    ringkas: 'Catat permasalahan sosial yang ditemukan di wilayah.',
-    ikon: 'masalah'
-  },
-  {
-    id: 'laporan-bulanan',
-    judul: 'Laporan Bulanan',
-    ringkas: 'Buat laporan TKSK untuk satu bulan.',
-    ikon: 'bulanan'
+  const jenisLaporan = {
+    "laporan-warga": {
+      nama: "Laporan Warga",
+      deskripsi: "Pencatatan aduan dan kebutuhan warga.",
+      fields: [
+        ["tanggal", "Tanggal Aduan", "date", true],
+        ["desa", "Nama Desa", "text", true],
+        ["inisial", "Inisial Warga (opsional)", "text", false],
+        ["kategori", "Kategori Aduan", "select", true,
+          ["Bantuan Sosial", "Kesehatan", "Pendidikan", "Administrasi Kependudukan", "Permasalahan Sosial", "Lainnya"]],
+        ["uraian", "Uraian Aduan", "textarea", true],
+        ["tindak", "Tindak Lanjut", "textarea", false],
+        ["status", "Status Penanganan", "select", true,
+          ["Belum Ditindaklanjuti", "Dalam Proses", "Selesai"]]
+      ]
+    },
+
+    "laporan-aktivitas": {
+      nama: "Laporan Aktivitas TKSK",
+      deskripsi: "Pencatatan aktivitas dan kegiatan TKSK.",
+      fields: [
+        ["tanggal", "Tanggal Kegiatan", "date", true],
+        ["desa", "Lokasi / Desa", "text", true],
+        ["kegiatan", "Nama Kegiatan", "text", true],
+        ["uraian", "Uraian Aktivitas", "textarea", true],
+        ["hasil", "Hasil Kegiatan", "textarea", false]
+      ]
+    },
+
+    "laporan-koordinasi": {
+      nama: "Laporan Koordinasi",
+      deskripsi: "Pencatatan koordinasi dengan pihak terkait.",
+      fields: [
+        ["tanggal", "Tanggal Koordinasi", "date", true],
+        ["desa", "Desa / Lokasi", "text", true],
+        ["pihak", "Pihak yang Dikoordinasikan", "text", true],
+        ["topik", "Topik Koordinasi", "text", true],
+        ["hasil", "Hasil Koordinasi", "textarea", true],
+        ["tindak", "Rencana Tindak Lanjut", "textarea", false]
+      ]
+    },
+
+    "laporan-pendampingan": {
+      nama: "Laporan Pendampingan",
+      deskripsi: "Pencatatan kegiatan pendampingan.",
+      fields: [
+        ["tanggal", "Tanggal Pendampingan", "date", true],
+        ["desa", "Nama Desa", "text", true],
+        ["inisial", "Inisial Warga (opsional)", "text", false],
+        ["jenis", "Jenis Pendampingan", "select", true,
+          ["Bantuan Sosial", "Kesehatan", "Pendidikan", "Administrasi", "Permasalahan Sosial", "Lainnya"]],
+        ["uraian", "Uraian Pendampingan", "textarea", true],
+        ["hasil", "Hasil Pendampingan", "textarea", false],
+        ["status", "Status Pendampingan", "select", true,
+          ["Belum Selesai", "Dalam Proses", "Selesai"]]
+      ]
+    },
+
+    "laporan-masalah-sosial": {
+      nama: "Laporan Permasalahan Sosial",
+      deskripsi: "Pencatatan temuan permasalahan sosial.",
+      fields: [
+        ["tanggal", "Tanggal Temuan", "date", true],
+        ["desa", "Nama Desa", "text", true],
+        ["kategori", "Kategori Permasalahan", "select", true,
+          ["Kemiskinan", "Keterlantaran", "Disabilitas", "Lansia", "Anak", "Korban Bencana", "Permasalahan Sosial Lainnya"]],
+        ["jumlah", "Perkiraan Jumlah Terdampak", "number", false],
+        ["uraian", "Uraian Permasalahan", "textarea", true],
+        ["tindak", "Penanganan / Tindak Lanjut", "textarea", false],
+        ["status", "Status Penanganan", "select", true,
+          ["Belum Ditindaklanjuti", "Dalam Proses", "Selesai"]]
+      ]
+    },
+
+    "laporan-bulanan": {
+      nama: "Laporan Bulanan",
+      deskripsi: "Penyusunan ringkasan kegiatan bulanan.",
+      fields: [
+        ["bulan", "Bulan Laporan", "month", true],
+        ["kegiatan", "Ringkasan Kegiatan", "textarea", true],
+        ["capaian", "Capaian", "textarea", true],
+        ["kendala", "Kendala yang Dihadapi", "textarea", false],
+        ["rencana", "Rencana Bulan Berikutnya", "textarea", false]
+      ]
+    }
+  };
+
+  let dataLaporan = bacaData();
+  let editId = null;
+
+  function bacaData() {
+    try {
+      const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
   }
-];
 
-const PETA = new Map(LAPORAN.map(function (item) {
-  return [item.id, item];
-}));
-
-/* Ikon digambar dari data sederhana, tanpa pustaka luar */
-const IKON = {
-  logo: [
-    ['path', { d: 'M12 3l7.5 3v5.5c0 4.5-3.1 8.2-7.5 9.5c-4.4-1.3-7.5-5-7.5-9.5V6z' }],
-    ['path', { d: 'M9 12l2.2 2.2L15.5 10' }]
-  ],
-  menu: [
-    ['path', { d: 'M4 7h16M4 12h16M4 17h16' }]
-  ],
-  tutup: [
-    ['path', { d: 'M6 6l12 12M18 6L6 18' }]
-  ],
-  beranda: [
-    ['path', { d: 'M3.5 11.5L12 4l8.5 7.5' }],
-    ['path', { d: 'M6 10v10h12V10' }],
-    ['path', { d: 'M10 20v-5h4v5' }]
-  ],
-  warga: [
-    ['circle', { cx: 12, cy: 8, r: 4 }],
-    ['path', { d: 'M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7' }]
-  ],
-  aktivitas: [
-    ['rect', { x: 5, y: 4, width: 14, height: 17, rx: 2 }],
-    ['rect', { x: 9, y: 2, width: 6, height: 4, rx: 1 }],
-    ['path', { d: 'M9 11h6M9 15h6' }]
-  ],
-  koordinasi: [
-    ['circle', { cx: 12, cy: 6, r: 2.5 }],
-    ['circle', { cx: 6, cy: 18, r: 2.5 }],
-    ['circle', { cx: 18, cy: 18, r: 2.5 }],
-    ['path', { d: 'M10.9 8.2L7.1 15.8M13.1 8.2l3.8 7.6M8.5 18h7' }]
-  ],
-  pendampingan: [
-    ['path', { d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' }]
-  ],
-  masalah: [
-    ['path', { d: 'M12 3.5l9.5 16.5h-19z' }],
-    ['path', { d: 'M12 10v4.5M12 17.5h.01' }]
-  ],
-  bulanan: [
-    ['rect', { x: 3.5, y: 5, width: 17, height: 15.5, rx: 2 }],
-    ['path', { d: 'M3.5 10h17M8 3v4M16 3v4' }]
-  ]
-};
-
-const NS_SVG = 'http://www.w3.org/2000/svg';
-
-const utama = document.getElementById('utama');
-const sisi = document.getElementById('sisi');
-const menu = document.getElementById('menu');
-const latar = document.getElementById('latar');
-const konten = document.getElementById('konten');
-const tombolMenu = document.getElementById('tombol-menu');
-const tombolTutup = document.getElementById('tombol-tutup');
-const layarLebar = window.matchMedia('(min-width: 900px)');
-
-let halamanAktif = BERANDA.id;
-
-/* ---------- Pembantu ---------- */
-
-function buat(tag, kelas, teks) {
-  const elemen = document.createElement(tag);
-  if (kelas) {
-    elemen.className = kelas;
+  function simpanData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dataLaporan));
+      return true;
+    } catch {
+      alert("Penyimpanan gagal. Ruang penyimpanan browser mungkin penuh.");
+      return false;
+    }
   }
-  if (teks) {
-    elemen.textContent = teks;
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, karakter => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[karakter]);
   }
-  return elemen;
-}
 
-function buatIkon(nama) {
-  const svg = document.createElementNS(NS_SVG, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('class', 'ikon');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
+  function buatID() {
+    return Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 9);
+  }
 
-  (IKON[nama] || []).forEach(function (bagian) {
-    const simpul = document.createElementNS(NS_SVG, bagian[0]);
-    Object.keys(bagian[1]).forEach(function (kunci) {
-      simpul.setAttribute(kunci, bagian[1][kunci]);
+  function tanggalHariIni() {
+    const sekarang = new Date();
+    return sekarang.toISOString().slice(0, 10);
+  }
+
+  function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+
+    const d = new Date(tanggal + "T00:00:00");
+
+    return d.toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
     });
-    svg.appendChild(simpul);
-  });
-
-  return svg;
-}
-
-/* ---------- Menu samping ---------- */
-
-function buatTautanMenu(item) {
-  const tautan = buat('a', 'menu-tautan');
-  tautan.href = '#' + item.id;
-  tautan.dataset.id = item.id;
-  tautan.append(buatIkon(item.ikon), buat('span', '', item.judul));
-  return tautan;
-}
-
-function bangunMenu() {
-  const bagian = [buatTautanMenu(BERANDA), buat('p', 'menu-judul', 'Menu Laporan')];
-  LAPORAN.forEach(function (item) {
-    bagian.push(buatTautanMenu(item));
-  });
-  menu.replaceChildren(...bagian);
-}
-
-function aturSisi(buka, kembalikanFokus) {
-  const sempit = !layarLebar.matches;
-  const terbuka = buka && sempit;
-
-  document.body.classList.toggle('menu-buka', terbuka);
-  tombolMenu.setAttribute('aria-expanded', String(terbuka));
-  utama.inert = terbuka;
-
-  if (terbuka) {
-    sisi.inert = false;
-    tombolTutup.focus({ preventScroll: true });
-  } else {
-    if (kembalikanFokus && sempit) {
-      tombolMenu.focus({ preventScroll: true });
-    }
-    sisi.inert = sempit;
   }
-}
 
-/* ---------- Halaman ---------- */
+  function halaman() {
+    return location.hash.replace("#", "") || "dashboard";
+  }
 
-function buatKartu(item) {
-  const kartu = buat('a', 'kartu');
-  kartu.href = '#' + item.id;
+  function setJudul(nama, deskripsi) {
+    return `
+      <div class="page-heading">
+        <div>
+          <h1>${nama}</h1>
+          <p>${deskripsi}</p>
+        </div>
+      </div>
+    `;
+  }
 
-  const ikonWadah = buat('span', 'kartu-ikon');
-  ikonWadah.appendChild(buatIkon(item.ikon));
+  function buatField(field, nilai = "") {
+    const [nama, label, tipe, wajib, pilihan] = field;
 
-  kartu.append(
-    ikonWadah,
-    buat('h3', 'kartu-judul', item.judul),
-    buat('p', 'kartu-teks', item.ringkas),
-    buat('span', 'kartu-buka', 'Buka')
-  );
-  return kartu;
-}
+    const required = wajib ? "required" : "";
+    const value = escapeHTML(nilai);
 
-function halamanBeranda() {
-  const hero = buat('section', 'hero');
-  hero.append(
-    buat('p', 'hero-label', 'Pusat pelaporan digital'),
-    buat('h1', 'hero-judul', 'TKSK Report Center'),
-    buat('p', 'hero-teks', 'Sistem digital untuk membantu pekerjaan Tenaga Kesejahteraan Sosial Kecamatan. Pilih salah satu laporan di bawah ini.')
-  );
+    let input = "";
 
-  const kisi = buat('div', 'kisi');
-  LAPORAN.forEach(function (item) {
-    kisi.appendChild(buatKartu(item));
-  });
-
-  const bagian = buat('section');
-  bagian.append(buat('h2', 'bagian-judul', 'Menu Laporan'), kisi);
-
-  const halaman = buat('div', 'halaman');
-  halaman.append(hero, bagian);
-  return halaman;
-}
-
-function halamanLaporan(item) {
-  const kembali = buat('a', 'kembali', 'Beranda');
-  kembali.href = '#beranda';
-
-  const ikonWadah = buat('span', 'kartu-ikon');
-  ikonWadah.appendChild(buatIkon(item.ikon));
-
-  const isi = buat('div', 'kepala-isi');
-  isi.append(
-    buat('h1', 'kepala-judul', item.judul),
-    buat('p', 'kepala-teks', item.ringkas)
-  );
-
-  const kepala = buat('header', 'kepala-halaman');
-  kepala.append(ikonWadah, isi);
-
-  const kosong = buat('section', 'kosong');
-  kosong.append(
-    buat('h2', 'kosong-judul', 'Formulir belum tersedia'),
-    buat('p', 'kosong-teks', 'Formulir untuk menu ini akan dibuat pada tahap berikutnya.')
-  );
-
-  const halaman = buat('div', 'halaman');
-  halaman.append(kembali, kepala, kosong);
-  return halaman;
-}
-
-function tampilkan(awal) {
-  const id = location.hash.slice(1);
-  const laporan = PETA.get(id);
-  halamanAktif = laporan ? laporan.id : BERANDA.id;
-
-  konten.replaceChildren(laporan ? halamanLaporan(laporan) : halamanBeranda());
-
-  menu.querySelectorAll('.menu-tautan').forEach(function (tautan) {
-    if (tautan.dataset.id === halamanAktif) {
-      tautan.setAttribute('aria-current', 'page');
+    if (tipe === "textarea") {
+      input = `
+        <textarea name="${nama}" ${required}>${value}</textarea>
+      `;
+    } else if (tipe === "select") {
+      input = `
+        <select name="${nama}" ${required}>
+          <option value="">Pilih ${label}</option>
+          ${pilihan.map(p => `
+            <option value="${escapeHTML(p)}"
+              ${nilai === p ? "selected" : ""}>
+              ${escapeHTML(p)}
+            </option>
+          `).join("")}
+        </select>
+      `;
     } else {
-      tautan.removeAttribute('aria-current');
+      input = `
+        <input
+          type="${tipe}"
+          name="${nama}"
+          value="${value}"
+          ${required}
+          ${tipe === "number" ? 'min="0"' : ""}
+        >
+      `;
     }
-  });
 
-  document.title = laporan ? laporan.judul + ' | TKSK Report Center' : 'TKSK Report Center';
-  aturSisi(false, false);
-
-  if (!awal) {
-    window.scrollTo(0, 0);
-    konten.focus({ preventScroll: true });
+    return `
+      <label class="field">
+        <span>
+          ${label}
+          ${wajib ? '<b class="required">*</b>' : ""}
+        </span>
+        ${input}
+      </label>
+    `;
   }
-}
 
-/* ---------- Mulai ---------- */
+  function dashboard() {
+    const total = dataLaporan.length;
 
-document.querySelectorAll('[data-ikon]').forEach(function (wadah) {
-  wadah.appendChild(buatIkon(wadah.dataset.ikon));
-});
+    const bulanIni = new Date().toISOString().slice(0, 7);
 
-bangunMenu();
+    const laporanBulanIni = dataLaporan.filter(item => {
+      const tanggal = item.nilai.bulan ||
+        item.nilai.tanggal || "";
 
-tombolMenu.addEventListener('click', function () {
-  aturSisi(true, false);
-});
+      return tanggal.startsWith(bulanIni);
+    }).length;
 
-tombolTutup.addEventListener('click', function () {
-  aturSisi(false, true);
-});
+    const warga = dataLaporan.filter(
+      item => item.jenis === "laporan-warga"
+    ).length;
 
-latar.addEventListener('click', function () {
-  aturSisi(false, true);
-});
+    const aktivitas = dataLaporan.filter(
+      item => item.jenis === "laporan-aktivitas"
+    ).length;
 
-menu.addEventListener('click', function (e) {
-  const tautan = e.target.closest('.menu-tautan');
-  if (tautan && tautan.dataset.id === halamanAktif) {
-    aturSisi(false, true);
+    const terbaru = [...dataLaporan]
+      .sort((a, b) => b.dibuat - a.dibuat)
+      .slice(0, 5);
+
+    konten.innerHTML = `
+      <section class="hero">
+        <h1>Selamat Datang di TKSK Report Center</h1>
+        <p>
+          Pusat pencatatan, pengelolaan, dan pemantauan
+          laporan kegiatan Tenaga Kesejahteraan Sosial Kecamatan.
+        </p>
+      </section>
+
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <span>Total Seluruh Laporan</span>
+          <strong>${total}</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Laporan Bulan Ini</span>
+          <strong>${laporanBulanIni}</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Laporan Warga</span>
+          <strong>${warga}</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Aktivitas TKSK</span>
+          <strong>${aktivitas}</strong>
+        </div>
+
+      </div>
+
+      <div class="notice notice-info">
+        Data laporan disimpan secara lokal pada browser perangkat ini.
+        Lakukan pencadangan secara berkala melalui menu Cadangan Data.
+      </div>
+
+      <div class="card">
+        <h3>Laporan Terbaru</h3>
+        ${buatTabel(terbaru, false)}
+      </div>
+    `;
   }
-});
 
-document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape' && document.body.classList.contains('menu-buka')) {
-    aturSisi(false, true);
+  function halamanForm(jenis) {
+    const konfigurasi = jenisLaporan[jenis];
+
+    if (!konfigurasi) return;
+
+    const sedangEdit = editId
+      ? dataLaporan.find(item => item.id === editId)
+      : null;
+
+    const nilai = sedangEdit?.nilai || {};
+
+    konten.innerHTML = `
+      ${setJudul(
+        konfigurasi.nama,
+        konfigurasi.deskripsi
+      )}
+
+      <div class="card">
+
+        <form id="form-laporan">
+
+          <div class="form-grid">
+            ${konfigurasi.fields.map(field =>
+              buatField(field, nilai[field[0]] || "")
+            ).join("")}
+          </div>
+
+          <div class="form-actions">
+
+            <button type="button"
+              class="btn btn-secondary"
+              id="batal">
+              Batal
+            </button>
+
+            <button type="submit"
+              class="btn btn-primary">
+              ${sedangEdit ? "Simpan Perubahan" : "Simpan Laporan"}
+            </button>
+
+          </div>
+
+        </form>
+      </div>
+    `;
+
+    const form = document.getElementById("form-laporan");
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const hasil = new FormData(form);
+      const nilaiBaru = {};
+
+      konfigurasi.fields.forEach(field => {
+        nilaiBaru[field[0]] = hasil.get(field[0]) || "";
+      });
+
+      if (sedangEdit) {
+        sedangEdit.nilai = nilaiBaru;
+        sedangEdit.diubah = Date.now();
+      } else {
+        dataLaporan.push({
+          id: buatID(),
+          jenis,
+          nilai: nilaiBaru,
+          dibuat: Date.now(),
+          diubah: null
+        });
+      }
+
+      if (!simpanData()) return;
+
+      editId = null;
+
+      alert(sedangEdit
+        ? "Perubahan laporan berhasil disimpan."
+        : "Laporan berhasil disimpan.");
+
+      location.hash = "semua-laporan";
+    });
+
+    document.getElementById("batal").addEventListener("click", () => {
+      editId = null;
+      location.hash = "semua-laporan";
+    });
   }
-});
 
-layarLebar.addEventListener('change', function () {
-  aturSisi(false, false);
-});
+  function buatTabel(data, tampilkanAksi = true) {
+    if (!data.length) {
+      return `
+        <div class="empty-state">
+          <strong>Belum ada laporan</strong>
+          Belum terdapat data yang tersimpan.
+        </div>
+      `;
+    }
 
-window.addEventListener('hashchange', function () {
-  tampilkan(false);
-});
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis Laporan</th>
+              <th>Desa / Lokasi</th>
+              <th>Informasi</th>
+              ${tampilkanAksi ? "<th>Aksi</th>" : ""}
+            </tr>
+          </thead>
 
-tampilkan(true);
+          <tbody>
+            ${data.map(item => {
+              const konfigurasi = jenisLaporan[item.jenis];
+              const nilai = item.nilai;
+
+              const tanggal = nilai.tanggal ||
+                (nilai.bulan ? nilai.bulan + "-01" : "");
+
+              const lokasi = nilai.desa || "-";
+
+              const informasi =
+                nilai.kategori ||
+                nilai.kegiatan ||
+                nilai.topik ||
+                nilai.jenis ||
+                "-";
+
+              return `
+                <tr>
+                  <td>${formatTanggal(tanggal)}</td>
+
+                  <td>
+                    <span class="badge">
+                      ${escapeHTML(konfigurasi?.nama || item.jenis)}
+                    </span>
+                  </td>
+
+                  <td>${escapeHTML(lokasi)}</td>
+
+                  <td>${escapeHTML(informasi)}</td>
+
+                  ${tampilkanAksi ? `
+                    <td>
+                      <div class="actions">
+                        <button class="btn-success"
+                          data-action="edit"
+                          data-id="${escapeHTML(item.id)}">
+                          Edit
+                        </button>
+
+                        <button class="btn-danger"
+                          data-action="hapus"
+                          data-id="${escapeHTML(item.id)}">
+                          Hapus
+                        </button>
+                      </div>
+                    </td>
+                  ` : ""}
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function semuaLaporan() {
+    konten.innerHTML = `
+      ${setJudul(
+        "Semua Laporan",
+        "Kelola seluruh laporan yang telah dicatat."
+      )}
+
+      <div class="card">
+
+        <input
+          type="search"
+          class="search-input"
+          id="pencarian"
+          placeholder="Cari laporan berdasarkan desa, kategori, atau isi laporan..."
+        >
+
+        <div id="tabel-laporan" style="margin-top:20px">
+          ${buatTabel(dataLaporan)}
+        </div>
+
+      </div>
+    `;
+
+    document.getElementById("pencarian")
+      .addEventListener("input", event => {
+
+        const kata = event.target.value.toLowerCase();
+
+        const hasil = dataLaporan.filter(item => {
+          const teks = JSON.stringify(item).toLowerCase();
+          return teks.includes(kata);
+        });
+
+        document.getElementById("tabel-laporan").innerHTML =
+          buatTabel(hasil);
+      });
+  }
+
+  function halamanBulanan() {
+    const bulanSekarang = new Date().toISOString().slice(0, 7);
+
+    konten.innerHTML = `
+      ${setJudul(
+        "Laporan Bulanan",
+        "Ringkasan laporan berdasarkan bulan."
+      )}
+
+      <div class="card">
+
+        <label class="field">
+          <span>Pilih Bulan</span>
+          <input type="month" id="pilih-bulan"
+            value="${bulanSekarang}">
+        </label>
+
+        <div id="rekap" style="margin-top:25px"></div>
+
+      </div>
+    `;
+
+    document.getElementById("pilih-bulan")
+      .addEventListener("change", tampilkanRekap);
+
+    tampilkanRekap();
+  }
+
+  function tampilkanRekap() {
+    const bulan = document.getElementById("pilih-bulan").value;
+
+    const hasil = dataLaporan.filter(item => {
+      const tanggal = item.nilai.bulan ||
+        item.nilai.tanggal || "";
+
+      return tanggal.startsWith(bulan);
+    });
+
+    const kategori = {};
+
+    hasil.forEach(item => {
+      kategori[item.jenis] = (kategori[item.jenis] || 0) + 1;
+    });
+
+    document.getElementById("rekap").innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Total Laporan</span>
+          <strong>${hasil.length}</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>Jenis Laporan</span>
+          <strong>${Object.keys(kategori).length}</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Rincian Per Jenis Laporan</h3>
+
+        ${Object.keys(kategori).length
+          ? Object.entries(kategori).map(([jenis, jumlah]) => `
+            <div class="preview-row">
+              <strong>${escapeHTML(jenisLaporan[jenis]?.nama || jenis)}</strong>
+              <p>${jumlah} laporan</p>
+            </div>
+          `).join("")
+          : '<div class="empty-state">Belum ada laporan pada bulan ini.</div>'
+        }
+      </div>
+
+      <div class="card">
+        <h3>Daftar Laporan Bulan Ini</h3>
+        ${buatTabel(hasil, false)}
+      </div>
+    `;
+  }
+
+  function halamanCadangan() {
+    konten.innerHTML = `
+      ${setJudul(
+        "Cadangan Data",
+        "Simpan dan pulihkan data laporan."
+      )}
+
+      <div class="notice notice-warning">
+        Cadangan data penting untuk mencegah kehilangan laporan
+        apabila browser dibersihkan atau perangkat berganti.
+      </div>
+
+      <div class="card">
+        <h3>Ekspor Cadangan</h3>
+
+        <p>
+          Unduh seluruh data laporan yang tersimpan
+          dalam browser ke file JSON.
+        </p>
+
+        <button class="btn btn-primary" id="ekspor">
+          Unduh Cadangan Data
+        </button>
+      </div>
+
+      <div class="card">
+        <h3>Impor Cadangan</h3>
+
+        <p>
+          Pulihkan data dari file cadangan JSON sebelumnya.
+          Data yang diimpor akan ditambahkan ke data yang ada.
+        </p>
+
+        <label class="field">
+          <span>Pilih File JSON</span>
+          <input type="file" id="file-impor" accept=".json,application/json">
+        </label>
+
+        <div class="form-actions">
+          <button class="btn btn-success" id="impor">
+            Pulihkan Data
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Informasi Penyimpanan</h3>
+
+        <div class="preview-row">
+          <strong>Jumlah Laporan Tersimpan</strong>
+          <p>${dataLaporan.length} laporan</p>
+        </div>
+
+        <div class="preview-row">
+          <strong>Lokasi Penyimpanan</strong>
+          <p>Browser / Perangkat Ini</p>
+        </div>
+
+        <div class="preview-row">
+          <strong>Sinkronisasi Cloud</strong>
+          <p>Belum tersedia</p>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("ekspor")
+      .addEventListener("click", eksporData);
+
+    document.getElementById("impor")
+      .addEventListener("click", imporData);
+  }
+
+  function eksporData() {
+    const isi = JSON.stringify({
+      aplikasi: "TKSK Report Center",
+      versi: 1,
+      diekspor: new Date().toISOString(),
+      laporan: dataLaporan
+    }, null, 2);
+
+    const file = new Blob([isi], {
+      type: "application/json"
+    });
+
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "cadangan-tksk-" +
+      tanggalHariIni() + ".json";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+
+  function imporData() {
+    const input = document.getElementById("file-impor");
+    const file = input.files[0];
+
+    if (!file) {
+      alert("Pilih file cadangan terlebih dahulu.");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      try {
+        const isi = JSON.parse(reader.result);
+
+        if (!isi || !Array.isArray(isi.laporan)) {
+          throw new Error("Format cadangan tidak valid.");
+        }
+
+        const valid = isi.laporan.every(item =>
+          item &&
+          typeof item.id === "string" &&
+          jenisLaporan[item.jenis] &&
+          item.nilai &&
+          typeof item.nilai === "object"
+        );
+
+        if (!valid) {
+          throw new Error("Isi file cadangan tidak valid.");
+        }
+
+        const gabungan = new Map(
+          dataLaporan.map(item => [item.id, item])
+        );
+
+        isi.laporan.forEach(item => {
+          gabungan.set(item.id, item);
+        });
+
+        const dataLama = dataLaporan;
+        dataLaporan = Array.from(gabungan.values());
+
+        if (!simpanData()) {
+          dataLaporan = dataLama;
+          return;
+        }
+
+        alert("Cadangan berhasil dipulihkan.");
+        render();
+
+      } catch (error) {
+        alert("Gagal memulihkan data: " + error.message);
+      }
+    };
+
+    reader.readAsText(file);
+  }
+
+  function aksiTabel(event) {
+    const tombol = event.target.closest("button[data-action]");
+    if (!tombol) return;
+
+    const id = tombol.dataset.id;
+    const aksi = tombol.dataset.action;
+
+    const item = dataLaporan.find(data => data.id === id);
+
+    if (!item) return;
+
+    if (aksi === "edit") {
+      editId = id;
+      location.hash = item.jenis;
+    }
+
+    if (aksi === "hapus") {
+      if (!confirm("Yakin ingin menghapus laporan ini?")) return;
+
+      dataLaporan = dataLaporan.filter(data => data.id !== id);
+
+      if (simpanData()) {
+        render();
+      }
+    }
+  }
+
+  function render() {
+    const route = halaman();
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === "#" + route
+      );
+    });
+
+    if (jenisLaporan[route]) {
+      halamanForm(route);
+    } else if (route === "dashboard") {
+      editId = null;
+      dashboard();
+    } else if (route === "semua-laporan") {
+      editId = null;
+      semuaLaporan();
+    } else if (route === "laporan-bulanan") {
+      editId = null;
+      halamanBulanan();
+    } else if (route === "cadangan-data") {
+      editId = null;
+      halamanCadangan();
+    } else {
+      location.hash = "dashboard";
+    }
+
+    sidebar.classList.remove("open");
+  }
+
+  document.getElementById("tanggal-hari-ini").textContent =
+    new Date().toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+  document.getElementById("menu-toggle")
+    .addEventListener("click", () => {
+      sidebar.classList.toggle("open");
+    });
+
+  konten.addEventListener("click", aksiTabel);
+
+  window.addEventListener("hashchange", render);
+
+  render();
+
+})();
