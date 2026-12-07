@@ -1,105 +1,130 @@
-<!DOCTYPE html><html lang="id">
+<!DOCTYPE html>
+<html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">  <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#1d4ed8"><meta http-equiv="Content-Security-Policy"
-content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self';">
+  <meta name="theme-color" content="#1d4ed8">
 
-  <title>SIPANDU TKSK Kecamatan Budong-Budong</title>  <link rel="stylesheet" href="css/style.css">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self';">
+
+  <title>SIPANDU TKSK Kecamatan Budong-Budong</title>
+
+  <link rel="stylesheet" href="css/style.css">
   <script src="js/app.js" defer></script>
-</head><body><div class="app">  <aside class="sidebar" id="sidebar"><div class="brand">
-  <div class="brand-icon">T</div>
-  <div>
-    <h2>SIPANDU TKSK</h2>
-    <span>Kecamatan Budong-Budong</span>
-  </div>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">T</div>
+      <div>
+        <h2>SIPANDU TKSK</h2>
+        <span>Kecamatan Budong-Budong</span>
+      </div>
+    </div>
+
+    <div class="nav-label">MENU UTAMA</div>
+
+    <nav class="navigation">
+
+      <a href="#dashboard" class="nav-link">
+        <span>▦</span> Dashboard
+      </a>
+
+      <div class="nav-label">PELAPORAN</div>
+
+      <a href="#laporan-warga" class="nav-link">
+        <span>♙</span> Laporan Warga
+      </a>
+
+      <a href="#laporan-aktivitas" class="nav-link">
+        <span>▣</span> Aktivitas TKSK
+      </a>
+
+      <a href="#laporan-koordinasi" class="nav-link">
+        <span>⇄</span> Koordinasi
+      </a>
+
+      <a href="#laporan-pendampingan" class="nav-link">
+        <span>♡</span> Pendampingan
+      </a>
+
+      <a href="#laporan-masalah-sosial" class="nav-link">
+        <span>⚑</span> Permasalahan Sosial
+      </a>
+
+      <a href="#laporan-bulanan" class="nav-link">
+        <span>▤</span> Laporan Bulanan
+      </a>
+
+      <div class="nav-label">MANAJEMEN DATA</div>
+
+      <a href="#semua-laporan" class="nav-link">
+        <span>▤</span> Semua Laporan
+      </a>
+
+      <a href="#cadangan-data" class="nav-link">
+        <span>⇩</span> Cadangan Data
+      </a>
+
+      <a href="#pengaturan" class="nav-link">
+        <span>⚙</span> Pengaturan
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      Database Cloudflare D1
+    </div>
+
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+
+      <button
+        id="menu-toggle"
+        class="menu-toggle"
+        aria-label="Buka menu">
+        ☰
+      </button>
+
+      <div>
+        <h3>SIPANDU TKSK</h3>
+        <span id="tanggal-hari-ini"></span>
+      </div>
+
+      <button id="login-button" class="btn btn-primary">
+        Login Admin
+      </button>
+
+    </header>
+
+    <div class="content" id="konten">
+
+      <div class="loading">
+        Memuat aplikasi SIPANDU...
+      </div>
+
+    </div>
+
+    <footer class="footer">
+      SIPANDU TKSK Kecamatan Budong-Budong
+      <br>
+      Sistem Informasi Pelaporan dan Pendampingan TKSK
+    </footer>
+
+  </main>
+
 </div>
-
-<div class="nav-label">MENU UTAMA</div>
-
-<nav class="navigation">
-
-  <a href="#dashboard" class="nav-link">
-    <span>▦</span> Dashboard
-  </a>
-
-  <div class="nav-label">PELAPORAN</div>
-
-  <a href="#laporan-warga" class="nav-link">
-    <span>♙</span> Laporan Warga
-  </a>
-
-  <a href="#laporan-aktivitas" class="nav-link">
-    <span>▣</span> Aktivitas TKSK
-  </a>
-
-  <a href="#laporan-koordinasi" class="nav-link">
-    <span>⇄</span> Koordinasi
-  </a>
-
-  <a href="#laporan-pendampingan" class="nav-link">
-    <span>♡</span> Pendampingan
-  </a>
-
-  <a href="#laporan-masalah-sosial" class="nav-link">
-    <span>⚑</span> Permasalahan Sosial
-  </a>
-
-  <a href="#laporan-bulanan" class="nav-link">
-    <span>▤</span> Laporan Bulanan
-  </a>
-
-  <div class="nav-label">MANAJEMEN DATA</div>
-
-  <a href="#semua-laporan" class="nav-link">
-    <span>▤</span> Semua Laporan
-  </a>
-
-  <a href="#cadangan-data" class="nav-link">
-    <span>⇩</span> Cadangan Data
-  </a>
-
-  <a href="#pengaturan" class="nav-link">
-    <span>⚙</span> Pengaturan
-  </a>
-
-</nav>
-
-<div class="sidebar-footer">
-  <div class="status-dot"></div>
-  Database Cloudflare D1
-</div>
-
-  </aside>  <main class="main"><header class="topbar">
-
-  <button
-    id="menu-toggle"
-    class="menu-toggle"
-    aria-label="Buka menu">
-    ☰
-  </button>
-
-  <div>
-    <h3>SIPANDU TKSK</h3>
-    <span id="tanggal-hari-ini"></span>
-  </div>
-
-</header>
-
-<div class="content" id="konten">
-
-  <div class="loading">
-    Memuat aplikasi SIPANDU...
-  </div>
-
-</div>
-
-<footer class="footer">
-  SIPANDU TKSK Kecamatan Budong-Budong
-  <br>
-  Sistem Informasi Pelaporan dan Pendampingan TKSK
-</footer>
-
-  </main></div></body>
+</body>
 </html>
